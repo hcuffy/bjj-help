@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6.41.0/schema.json",
+  "include": ["dependencies", "unlisted", "exports", "types", "nsExports", "nsTypes", "duplicates"],
+  "ignoreDependencies": ["@expo/ui", "expo-updates"],
+  "ignore": ["packages/*/src/__tests__/**"],
+  "workspaces": {
+    "packages/backend": {
+      "entry": ["src/server.ts"]
+    },
+    "packages/mobile": {
+      "entry": ["src/__tests__/nativeModuleMocks.ts"]
+    }
+  }
+}

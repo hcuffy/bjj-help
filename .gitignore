@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.expo/
+.env
+*.tsbuildinfo
+.leakcheck
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.npmrc

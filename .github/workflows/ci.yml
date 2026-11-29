@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only token by default; a job raises only what it needs.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Steps run in CONVENTIONS order: leakcheck -> install -> typecheck -> frontend build -> lint -> test.
+# Python (packages/workers) runs in the `workers` matrix job in the same order: uv sync at install, Ruff at lint, pytest at test.
+jobs:
+  # `ci` is the required check. It waits for `workers` and fails unless every workers leg passed (HEN-319).
+  # `if: always()` keeps `ci` from being skipped when `workers` fails: a skipped required check can count as passing.
+  ci:
+    needs: [workers]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Workers passed on every Python version
+        env:
+          WORKERS_RESULT: ${{ needs.workers.result }}
+        run: |
+          echo "workers result: $WORKERS_RESULT"
+          test "$WORKERS_RESULT" = "success"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: "0.13.1"
+      - name: Leakcheck (pre-commit hook self-test)
+        run: pnpm test:hooks
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Typecheck mobile
+        run: pnpm --filter @bjj-roll/mobile typecheck
+      # expo-doctor from the pinned devDependency; patch-behind Expo packages warn, major/minor mismatches fail (HEN-272).
+      - name: Expo doctor (mobile)
+        run: pnpm --filter @bjj-roll/mobile run doctor
+      - name: Frontend build (mobile Android bundle)
+        run: pnpm --filter @bjj-roll/mobile bundle
+      - name: Frontend build (mobile iOS bundle)
+        run: pnpm --filter @bjj-roll/mobile exec expo export --platform ios --output-dir dist
+      - name: Frontend build (web frontend typecheck and build)
+        run: |
+          pnpm --filter @bjj-roll/frontend typecheck
+          pnpm --filter @bjj-roll/frontend build
+      - name: Lint
+        run: |
+          pnpm test:comments
+          pnpm lint
+      - name: Unused exports and types (knip)
+        run: pnpm knip
+      - name: Modal EU residency guard (HEN-227)
+        run: |
+          sh scripts/checkModalResidency.test.sh
+          sh scripts/checkModalResidency.sh
+      # The Modal image pins Python 3.13 while the repo pins 3.15, so the Modal-side code must still compile on 3.13.
+      # Syntax only: nothing is installed, so `modal` is never imported.
+      - name: Modal code compiles on Python 3.13 (HEN-227)
+        working-directory: packages/workers
+        run: uv run --no-project --python 3.13 python -m compileall -q src/bjj_roll_workers tests/test_modal_app_eu_residency.py tests/test_modal_call_input_rejects_user_data.py
+      # No outside payment, tip or donation links in the mobile app (HEN-278; lists and docs in docs/release.md).
+      - name: Payment link guard (mobile)
+        run: pnpm --filter @bjj-roll/mobile run payment-guard
+      - name: Format check
+        run: pnpm format:check
+      - name: Test
+        run: pnpm test
+      - name: Check no leftover Postgres test containers
+        run: test -z "$(docker ps -aq --filter ancestor=postgres:18.6)" && echo "No leftover postgres:18.6 containers"
+
+  # Workers on every supported Python (HEN-318): the real ONNX runs use a 3.13 venv, the repo pins 3.15.
+  # The required `ci` job depends on this job, so a failing leg fails `ci`.
+  workers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    defaults:
+      run:
+        working-directory: packages/workers
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: "0.13.1"
+      - name: Install Python workers
+        run: |
+          uv sync --locked
+          uv run python --version
+      - name: Lint Python workers (Ruff)
+        run: |
+          uv run ruff check
+          uv run ruff format --check
+          uv run python scripts/check_no_comments.py
+      - name: Test Python workers (pytest)
+        run: uv run pytest -v
