@@ -3,6 +3,7 @@ packages:
 # Build scripts stay disabled (pnpm default). These come in via testcontainers (ssh2) and the Modal SDK (cbor-extract, HEN-227) and are optional or check-only.
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
+  - "@expo/ui@58.1.2"
   - cross-spawn@7.1.2
   - glob@14.0.9
   - minimatch@11.0.12

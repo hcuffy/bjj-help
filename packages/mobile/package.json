@@ -14,7 +14,7 @@
   "dependencies": {
     "@better-auth/expo": "1.7.29",
     "@bjj-roll/shared": "workspace:*",
-    "@expo/ui": "~58.0.30",
+    "@expo/ui": "~58.1.2",
     "better-auth": "1.7.29",
     "dayjs": "1.11.23",
     "expo": "~58.1.0",
