@@ -1,7 +1,6 @@
-import type { ComponentRef } from "react";
-import { AccessibilityInfo, type Text, type View } from "react-native";
+import { AccessibilityInfo, type HostInstance } from "react-native";
 
-export function moveScreenReaderFocus(target: ComponentRef<typeof Text> | ComponentRef<typeof View> | null): void {
+export function moveScreenReaderFocus(target: HostInstance | null): void {
   if (target) {
     AccessibilityInfo.sendAccessibilityEvent(target, "focus");
   }

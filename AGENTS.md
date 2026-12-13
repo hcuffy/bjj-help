@@ -70,7 +70,7 @@ cd packages/workers && uv sync --locked && uv run ruff check && uv run ruff form
 
 1. Find the red job and step. If it's a known `main` issue (e.g. osv-scanner advisories), note it in Linear and don't fix it in this PR.
 2. Reproduce locally with the same command, fix on the same branch, push.
-3. Lockfile errors: use pnpm 11.21.0; never remove `minimumReleaseAge` settings. A new exclude needs Henry's written OK.
+3. Lockfile errors: use pnpm 12.24.0; never remove `minimumReleaseAge` settings. A new exclude needs Henry's written OK.
 
 ## Leakcheck
 
@@ -88,7 +88,7 @@ cd packages/workers && uv sync --locked && uv run ruff check && uv run ruff form
 ## Setup
 
 - Node 24 (`.nvmrc` pins `24.13.1`). `.npmrc` sets `engine-strict=true`.
-- Install pnpm 11.21.0 directly: `npm i -g pnpm@11.21.0` or the standalone installer from pnpm.io. Do not use corepack. `packageManager` in `package.json` is a version marker only.
+- Install pnpm 12.24.0 directly: `npm i -g pnpm@12.24.0` or the standalone installer from pnpm.io. Do not use corepack. `packageManager` in `package.json` is a version marker only.
 
 ## Commands
 
@@ -121,7 +121,7 @@ Run from the repo root.
 
 ## Python workers
 
-- `packages/workers` is Python, not a pnpm package. The package accepts Python >= 3.13; `packages/workers/.python-version` (3.15.0) is the default. CI runs 3.13 and 3.15, and the real ONNX run uses 3.13. Install uv 0.13.1 directly (no other Python setup needed, uv fetches the Python it needs).
+- `packages/workers` is Python, not a pnpm package. The package accepts Python >= 3.13; `packages/workers/.python-version` (3.15.0) is the default. CI runs 3.13 and 3.15, and the real ONNX run uses 3.13. Install uv 0.13.10 directly (no other Python setup needed, uv fetches the Python it needs).
 - Setup: `cd packages/workers && uv sync --locked` (`uv.lock` is committed).
 - Lint: `uv run ruff check` and `uv run ruff format --check` (line length 150, double quotes, 4-space indent). Test: `uv run pytest`.
 - Tests live in `packages/workers/tests/`, named `test_<module>_<scenario>.py`. Full variable names apply here too.

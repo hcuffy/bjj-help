@@ -12,31 +12,31 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@better-auth/expo": "1.7.7",
+    "@better-auth/expo": "1.7.29",
     "@bjj-roll/shared": "workspace:*",
-    "@expo/ui": "~57.0.22",
-    "better-auth": "1.7.7",
+    "@expo/ui": "~58.0.30",
+    "better-auth": "1.7.29",
     "dayjs": "1.11.23",
-    "expo": "~57.0.27",
-    "expo-apple-authentication": "~57.0.2",
-    "expo-constants": "~57.0.22",
-    "expo-crypto": "57.0.4",
-    "expo-linking": "~57.0.13",
-    "expo-local-authentication": "~57.0.3",
-    "expo-network": "~57.0.2",
-    "expo-secure-store": "~57.0.4",
-    "expo-splash-screen": "~57.0.10",
-    "expo-system-ui": "~57.0.4",
-    "expo-web-browser": "~57.0.3",
-    "react": "19.2.3",
-    "react-native": "0.86.3",
-    "react-native-safe-area-context": "~5.7.0"
+    "expo": "~58.1.0",
+    "expo-apple-authentication": "~58.0.3",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "58.0.9",
+    "expo-linking": "~58.0.17",
+    "expo-local-authentication": "~58.0.3",
+    "expo-network": "~58.0.6",
+    "expo-secure-store": "~58.0.3",
+    "expo-splash-screen": "~58.0.15",
+    "expo-system-ui": "~58.0.7",
+    "expo-web-browser": "~58.1.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
-    "@types/react": "~19.2.2",
-    "expo-doctor": "1.21.4",
+    "@types/node": "^26.6.11",
+    "@types/react": "~19.3.3",
+    "expo-doctor": "1.21.9",
     "typescript": "~6.0.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   }
 }

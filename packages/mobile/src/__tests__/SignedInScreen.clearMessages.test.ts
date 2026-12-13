@@ -30,7 +30,7 @@ const exportShared: Stale = {
   text: SHARED,
   leave: async (harness, screen) => {
     await screen.press("Export my data");
-    harness.state.shareSpy.mockResolvedValue({ action: "dismissedAction" });
+    harness.state.shareSpy.mockResolvedValue({ action: "dismissedAction", activityType: undefined });
   },
 };
 const adultWith = (text: string, reason: "network" | "rateLimited"): Stale => ({

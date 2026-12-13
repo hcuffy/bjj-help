@@ -1,6 +1,6 @@
 import { SIGN_UP_ATTESTATION_LABEL } from "@bjj-roll/shared";
 import { createElement } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { Platform } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMobileAuthClient } from "../auth/authClient";
 import { CodeEntryScreen } from "../screens/CodeEntryScreen";
@@ -8,6 +8,7 @@ import { EmailEntryScreen, SERVER_UNREACHABLE_NOTE } from "../screens/EmailEntry
 import { colours } from "../theme/tokens";
 import { createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL } from "./authTestDoubles";
 import { flattenStyle, renderScreen } from "./screenHarness";
+import { announceForAccessibility } from "./accessibilityMocks";
 
 type Screen = Awaited<ReturnType<typeof renderScreen>>;
 
@@ -30,7 +31,7 @@ describe("sign-in screens when the server cannot be reached (HEN-287)", () => {
         serverDown ? Promise.reject(new TypeError("Network request failed")) : backend.fetchImplementation(input, init),
       ),
     });
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -128,11 +129,11 @@ describe("sign-in screens when the server cannot be reached (HEN-287)", () => {
     await screen.press("Resend link");
     expectCalmNote(screen);
 
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
     await screen.press("Use a different email");
     expect(screen.text()).toContain("Sign in to BJJ Roll");
     expect(screen.text()).not.toContain(SERVER_UNREACHABLE_NOTE);
-    expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalledWith(SERVER_UNREACHABLE_NOTE);
+    expect(announceForAccessibility).not.toHaveBeenCalledWith(SERVER_UNREACHABLE_NOTE);
   });
 
   it("code screen: signing in offline shows the calm note, announced on iOS; once back, the code signs in", async () => {
@@ -140,7 +141,7 @@ describe("sign-in screens when the server cannot be reached (HEN-287)", () => {
     const screen = await renderCodeEntry();
     await screen.changeText("6-digit code", "123456");
     expectCalmNote(screen);
-    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(SERVER_UNREACHABLE_NOTE);
+    expect(announceForAccessibility).toHaveBeenCalledWith(SERVER_UNREACHABLE_NOTE);
     expect(screen.getByLabelText("6-digit code").props.accessibilityHint).toBeUndefined();
 
     serverDown = false;

@@ -8,10 +8,10 @@ type Screen = Awaited<ReturnType<typeof renderScreen>>;
 type Harness = ReturnType<typeof createSignedInScreenHarness>;
 
 const TOGGLE = "Biometric unlock";
-const OTHER_ACTIONS = ["Sign out", "Export my data", "Confirm I am 18 or older", "Delete account"];
-const CANCELLED: BiometricCheck = { ok: false, failure: "cancelled" };
+const otherActions = ["Sign out", "Export my data", "Confirm I am 18 or older", "Delete account"];
+const cancelled: BiometricCheck = { ok: false, failure: "cancelled" };
 
-const otherActionsDisabled = (screen: Screen) => OTHER_ACTIONS.map((title) => screen.isDisabled(title));
+const otherActionsDisabled = (screen: Screen) => otherActions.map((title) => screen.isDisabled(title));
 const redMessages = (screen: Screen) =>
   screen
     .findAllByType("Text")
@@ -34,14 +34,14 @@ describe("SignedInScreen: cancelling the biometric turn-on prompt (HEN-354)", ()
     expect(harness.state.biometricChanges).toEqual([true]);
     expect(otherActionsDisabled(screen)).toEqual([true, true, true, true]);
 
-    change.resolve(CANCELLED);
+    change.resolve(cancelled);
     await screen.rerender();
 
     expect(otherActionsDisabled(screen)).toEqual([false, false, false, false]);
   });
 
   it.each([
-    ["cancelled", false, CANCELLED],
+    ["cancelled", false, cancelled],
     ["failed", true, { ok: false, failure: "failed" } as const],
   ])("a %s prompt: red error shown is %s", async (_case, showsError, check) => {
     harness.state.biometricChangeResult = Promise.resolve(check);

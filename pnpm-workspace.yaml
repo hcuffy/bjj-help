@@ -3,7 +3,9 @@ packages:
 # Build scripts stay disabled (pnpm default). These come in via testcontainers (ssh2) and the Modal SDK (cbor-extract, HEN-227) and are optional or check-only.
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
-  - node-forge@1.4.3
+  - cross-spawn@7.1.2
+  - glob@14.0.9
+  - minimatch@11.0.12
 allowBuilds:
   cbor-extract: false
   cpu-features: false
@@ -13,8 +15,12 @@ allowBuilds:
 overrides:
   vite@<8.3.3: ^8.3.3
   xcode>uuid: 11.1.1
-  # @expo/ui pulls vaul (web drawer); keep its react-dom peer on React 19.2.3 from Expo SDK 57 (HEN-46).
-  vaul>react-dom: 19.2.3
-  node-forge@<1.4.3: 1.4.3
-  glob@<14.0.2: 14.0.2
-  minimatch@<11.0.1: 11.0.1
+  # @expo/ui pulls vaul (web drawer); keep its react-dom peer on React 19.3.0 from Expo SDK 58 (HEN-46).
+  vaul>react-dom: 19.3.0
+  node-forge@<1.4.4: 1.4.4
+  glob@<14.0.9: 14.0.9
+  minimatch@<11.0.12: 11.0.12
+  cross-spawn@<7.1.2: 7.1.2
+  terser@<5.51.4: 5.51.4
+  ws@7: 7.5.14
+  ws@8: 8.23.1

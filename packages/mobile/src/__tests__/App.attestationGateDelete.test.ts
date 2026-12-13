@@ -79,7 +79,7 @@ describe("App: delete account from the sign-up attestation gate (HEN-183)", () =
   });
 
   it("a gated account exports its data from the confirm without accepting, then still deletes with the emailed code", async () => {
-    const shareSpy = vi.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+    const shareSpy = vi.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
     const screen = await signInToGate();
 
     await screen.press("Delete account");

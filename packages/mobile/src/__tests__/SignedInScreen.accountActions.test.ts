@@ -1,10 +1,10 @@
-import { AccessibilityInfo } from "react-native";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { AccountExportResult } from "../auth/accountActions";
 import { failureMessages } from "../auth/signInActions";
 import { colours } from "../theme/tokens";
 import { flattenStyle, textOf } from "./screenHarness";
 import { createSignedInScreenHarness, deferred, EXPORT_JSON } from "./signedInScreenHarness";
+import { sendAccessibilityEvent } from "./accessibilityMocks";
 
 describe("SignedInScreen account actions (HEN-65)", () => {
   let harness: ReturnType<typeof createSignedInScreenHarness>;
@@ -110,7 +110,7 @@ describe("SignedInScreen account actions (HEN-65)", () => {
 
   it("a11y (Vera item 2): opening the confirm moves screen-reader focus to its heading; Cancel moves it back to Delete account", async () => {
     const screen = await renderSignedIn();
-    const focusEvents = vi.mocked(AccessibilityInfo.sendAccessibilityEvent);
+    const focusEvents = sendAccessibilityEvent;
     expect(focusEvents).not.toHaveBeenCalled();
 
     await screen.press("Delete account");
@@ -118,7 +118,7 @@ describe("SignedInScreen account actions (HEN-65)", () => {
     const [headingTarget, headingEvent] = focusEvents.mock.calls[0] ?? [];
     expect(headingEvent).toBe("focus");
     expect(textOf(headingTarget as never)).toBe("Delete your account?");
-    expect((headingTarget as unknown as { props: { accessibilityRole: string } }).props.accessibilityRole).toBe("header");
+    expect((headingTarget as { props: { accessibilityRole: string } }).props.accessibilityRole).toBe("header");
 
     await screen.press("Cancel");
     expect(focusEvents).toHaveBeenCalledTimes(2);

@@ -1,10 +1,11 @@
 import { createElement } from "react";
-import { AccessibilityInfo, Share } from "react-native";
+import { Share } from "react-native";
 import { type MockInstance, vi } from "vitest";
 import type { AccountCodeResult, AccountDeletionResult, AccountExportResult, AgeConfirmationResult } from "../auth/accountActions";
 import type { BiometricCheck, BiometricSetting } from "../auth/biometricUnlock";
 import { SignedInScreen } from "../screens/SignedInScreen";
 import { renderScreen } from "./screenHarness";
+import { sendAccessibilityEvent } from "./accessibilityMocks";
 
 export const EXPORT_JSON = '{\n  "user": {}\n}';
 
@@ -36,8 +37,8 @@ export function createSignedInScreenHarness() {
     biometricChanges: [] as boolean[],
     biometricSetting: { available: true, on: false, kind: "biometrics" } as BiometricSetting,
   };
-  state.shareSpy = vi.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
-  vi.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+  state.shareSpy = vi.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
+  sendAccessibilityEvent.mockClear();
 
   const render = () =>
     renderScreen(

@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, type View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, type HostInstance } from "react-native";
 import { colours, radius, sizes, spacing, typeScale } from "../theme/tokens";
 
 export interface AuthButtonProps {
@@ -12,7 +12,7 @@ export interface AuthButtonProps {
   readonly loadingTitle?: string;
   readonly accessibilityHint?: string;
   readonly large?: boolean;
-  readonly ref?: Ref<View>;
+  readonly ref?: Ref<HostInstance>;
 }
 
 const styles = StyleSheet.create({

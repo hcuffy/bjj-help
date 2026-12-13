@@ -1,11 +1,11 @@
-import { AccessibilityInfo } from "react-native";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { AccountExportResult, AgeConfirmationResult } from "../auth/accountActions";
 import type { BiometricCheck } from "../auth/biometricUnlock";
 import { failureMessages } from "../auth/signInActions";
 import { colours } from "../theme/tokens";
 import { flattenStyle, type renderScreen } from "./screenHarness";
 import { createSignedInScreenHarness, deferred, EXPORT_JSON } from "./signedInScreenHarness";
+import { announceForAccessibility, sendAccessibilityEvent } from "./accessibilityMocks";
 
 type Screen = Awaited<ReturnType<typeof renderScreen>>;
 type Harness = ReturnType<typeof createSignedInScreenHarness>;
@@ -66,7 +66,7 @@ describe("SignedInScreen: the biometric toggle and the other account actions loc
     [
       "the share sheet is cancelled or closed",
       () => {
-        harness.state.shareSpy.mockResolvedValueOnce({ action: "dismissedAction" });
+        harness.state.shareSpy.mockResolvedValueOnce({ action: "dismissedAction", activityType: undefined });
       },
     ],
     [
@@ -105,13 +105,13 @@ describe("SignedInScreen: the biometric toggle and the other account actions loc
     const exportResult = deferred<AccountExportResult>();
     harness.state.exportResult = exportResult.promise;
     const screen = await harness.render();
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
 
     await screen.press("Export my data");
     exportResult.resolve({ ok: true, json: EXPORT_JSON });
     await screen.rerender();
 
-    expect(AccessibilityInfo.sendAccessibilityEvent).not.toHaveBeenCalled();
-    expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
+    expect(sendAccessibilityEvent).not.toHaveBeenCalled();
+    expect(announceForAccessibility).not.toHaveBeenCalled();
   });
 });

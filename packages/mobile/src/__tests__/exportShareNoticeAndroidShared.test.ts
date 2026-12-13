@@ -54,7 +54,7 @@ describe("export share line per platform (HEN-311 gate)", () => {
   const exportWith = async (open: () => Promise<readonly [Screen, string]>, platform: "ios" | "android", action: Action) => {
     Platform.OS = platform;
     const [screen, title] = await open();
-    vi.spyOn(Share, "share").mockResolvedValue({ action });
+    vi.spyOn(Share, "share").mockResolvedValue({ action, activityType: undefined });
     await screen.press(title);
     return screen;
   };
