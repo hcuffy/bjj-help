@@ -1,12 +1,13 @@
 import { SIGN_UP_ATTESTATION_LABEL } from "@bjj-roll/shared";
 import { createElement } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { Platform } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMobileAuthClient, type MobileAuthClient } from "../auth/authClient";
 import { failureMessages } from "../auth/signInActions";
 import { colours } from "../theme/tokens";
 import { createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL, seedPendingSignIn } from "./authTestDoubles";
 import { deepLinkState, flattenStyle, renderScreen } from "./screenHarness";
+import { announceForAccessibility } from "./accessibilityMocks";
 
 const appClient = vi.hoisted(() => ({ current: null as MobileAuthClient | null, store: null as ReturnType<typeof createMemorySecureStore> | null }));
 vi.mock("../auth/appAuthClient", () => ({
@@ -103,8 +104,7 @@ describe("App when a sign-in link fails after a send (HEN-304)", () => {
     expect(redTexts(screen).length).toBeGreaterThan(0);
   };
   const expectOnlyTheCardIsRed = (screen: Screen, message: string) => expect(redTexts(screen).map((text) => text.props.children)).toEqual([message]);
-  const announcementsOf = (message: string) =>
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mock.calls.filter(([announced]) => announced === message).length;
+  const announcementsOf = (message: string) => announceForAccessibility.mock.calls.filter(([announced]) => announced === message).length;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -116,7 +116,7 @@ describe("App when a sign-in link fails after a send (HEN-304)", () => {
     for (const method of ["log", "info", "warn", "error", "debug"] as const) {
       vi.spyOn(console, method).mockImplementation((...callArguments: unknown[]) => consoleCalls.push(callArguments));
     }
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
   });
   afterEach(() => {
     const logged = JSON.stringify(consoleCalls);

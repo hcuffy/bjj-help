@@ -1,10 +1,10 @@
-import { AccessibilityInfo } from "react-native";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { AccountCodeResult, AccountDeletionResult } from "../auth/accountActions";
 import { failureMessages } from "../auth/signInActions";
 import { colours } from "../theme/tokens";
 import { flattenStyle, textOf } from "./screenHarness";
 import { createSignedInScreenHarness, deferred } from "./signedInScreenHarness";
+import { sendAccessibilityEvent } from "./accessibilityMocks";
 
 const DELETE_HINT = "Deletes your account now and signs you out.";
 
@@ -139,7 +139,7 @@ describe("SignedInScreen delete with a fresh email code (HEN-65, Henry's decisio
 
   it("a11y: the code step moves focus to its heading; Cancel returns to Delete account without deleting", async () => {
     const screen = await harness.renderAtCodeStep();
-    const focusEvents = vi.mocked(AccessibilityInfo.sendAccessibilityEvent);
+    const focusEvents = sendAccessibilityEvent;
     const [headingTarget, headingEvent] = focusEvents.mock.calls.at(-1) ?? [];
     expect(headingEvent).toBe("focus");
     expect(textOf(headingTarget as never)).toBe("Enter the code we emailed you");

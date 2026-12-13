@@ -1,5 +1,5 @@
 import { type ComponentRef, type Ref, useEffect, useRef } from "react";
-import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, type HostInstance, StyleSheet, Text, View } from "react-native";
 import { sizes, spacing, textStyles } from "../theme/tokens";
 import { AuthButton } from "./AuthButton";
 
@@ -7,7 +7,7 @@ export type AdultStatus = "checking" | "failed" | boolean;
 
 export interface AdultStatusItemProps {
   readonly status: AdultStatus;
-  readonly buttonRef: Ref<View>;
+  readonly buttonRef: Ref<HostInstance>;
   readonly focusConfirmedRow: boolean;
   readonly onConfirmedRowFocused: () => void;
   readonly disabled: boolean;

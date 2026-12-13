@@ -1,11 +1,12 @@
-import { AccessibilityInfo, Platform } from "react-native";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Platform } from "react-native";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { AgeConfirmationResult } from "../auth/accountActions";
 import { AGE_ADULT_CONFIRMATION_NOTE } from "../auth/ageConfirmation";
 import { failureMessages } from "../auth/signInActions";
 import { colours } from "../theme/tokens";
 import { flattenStyle, textOf } from "./screenHarness";
 import { createSignedInScreenHarness, deferred } from "./signedInScreenHarness";
+import { announceForAccessibility, sendAccessibilityEvent } from "./accessibilityMocks";
 
 const CONFIRM = "Confirm I am 18 or older";
 const CONFIRMED = "18 or older: confirmed";
@@ -56,7 +57,7 @@ describe("SignedInScreen 18+ confirmation (HEN-263)", () => {
   it("the confirm dialog moves focus to its heading; Cancel writes nothing and returns focus to the button", async () => {
     const screen = await harness.render();
     await screen.press(CONFIRM);
-    const focusEvents = vi.mocked(AccessibilityInfo.sendAccessibilityEvent);
+    const focusEvents = sendAccessibilityEvent;
     const [headingTarget, headingEvent] = focusEvents.mock.calls.at(-1) ?? [];
     expect(headingEvent).toBe("focus");
     expect(textOf(headingTarget as never)).toBe(DIALOG_TITLE);
@@ -126,18 +127,16 @@ describe("SignedInScreen 18+ confirmation (HEN-263)", () => {
 
   it("delta 1 / round 4 item 2: after Yes, focus goes to Saving…, then to the confirmed row; the focus move alone reads it", async () => {
     Platform.OS = "ios";
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
     const pending = deferred<AgeConfirmationResult>();
     harness.state.adultResult = pending.promise;
     const screen = await harness.render();
     await screen.press(CONFIRM);
     await screen.press(DIALOG_YES);
-    const focusEvents = vi.mocked(AccessibilityInfo.sendAccessibilityEvent);
+    const focusEvents = sendAccessibilityEvent;
     const [slotTarget, slotEvent] = focusEvents.mock.calls.at(-1) ?? [];
     expect(slotEvent).toBe("focus");
-    expect((slotTarget as unknown as { props: Record<string, unknown> }).props.accessibilityHint).toBe(
-      "Asks you to confirm first. Needed for buying later.",
-    );
+    expect((slotTarget as { props: Record<string, unknown> }).props.accessibilityHint).toBe("Asks you to confirm first. Needed for buying later.");
 
     pending.resolve({ ok: true, status: { age16Confirmed: true, age18Confirmed: true, canPurchase: true } });
     await screen.rerender();
@@ -146,7 +145,7 @@ describe("SignedInScreen 18+ confirmation (HEN-263)", () => {
     expect(row?.props.accessibilityLiveRegion).toBeUndefined();
     expect(focusEvents.mock.calls.at(-1)).toEqual([row, "focus"]);
     await screen.rerender();
-    expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
+    expect(announceForAccessibility).not.toHaveBeenCalled();
     Platform.OS = "android";
   });
 
@@ -156,7 +155,7 @@ describe("SignedInScreen 18+ confirmation (HEN-263)", () => {
     await screen.press(CONFIRM);
     await screen.press(DIALOG_YES);
     await screen.rerender();
-    const focusEvents = vi.mocked(AccessibilityInfo.sendAccessibilityEvent);
+    const focusEvents = sendAccessibilityEvent;
     const isConfirmedRow = (target: unknown) => textOf(target as never) === `✓${CONFIRMED}`;
     expect(focusEvents.mock.calls.filter(([target]) => isConfirmedRow(target))).toHaveLength(1);
 
@@ -169,13 +168,13 @@ describe("SignedInScreen 18+ confirmation (HEN-263)", () => {
 
   it("delta 1: an account already confirmed on load is not announced and does not take focus", async () => {
     Platform.OS = "ios";
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
     harness.state.ageStatusResult = Promise.resolve({ ok: true, status: { age16Confirmed: true, age18Confirmed: true, canPurchase: true } });
     const screen = await harness.render();
     const row = screen.findAllByType("View").find((view) => textOf(view) === `✓${CONFIRMED}`);
     expect(row?.props.accessibilityLiveRegion).toBeUndefined();
-    expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
-    expect(AccessibilityInfo.sendAccessibilityEvent).not.toHaveBeenCalled();
+    expect(announceForAccessibility).not.toHaveBeenCalled();
+    expect(sendAccessibilityEvent).not.toHaveBeenCalled();
     Platform.OS = "android";
   });
 });

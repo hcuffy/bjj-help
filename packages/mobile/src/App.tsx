@@ -28,7 +28,6 @@ import { EmailEntryScreen } from "./screens/EmailEntryScreen";
 import { LoadingScreen } from "./screens/LoadingScreen";
 import { SignUpAttestationGate } from "./screens/SignUpAttestationGate";
 import { SignedInScreen } from "./screens/SignedInScreen";
-import { colours } from "./theme/tokens";
 import { useLeftoverRevoke } from "./useLeftoverRevoke";
 import { useStartupRetry } from "./useStartupRetry";
 
@@ -167,7 +166,7 @@ export function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="light-content" backgroundColor={colours.background} />
+      <StatusBar barStyle="light-content" />
       {renderScreen()}
     </SafeAreaProvider>
   );

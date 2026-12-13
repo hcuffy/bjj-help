@@ -59,7 +59,7 @@ describe("SignUpAttestationGate: Export my data first on the delete confirm", ()
   let shareSpy: MockInstance<typeof Share.share>;
 
   beforeEach(() => {
-    shareSpy = vi.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+    shareSpy = vi.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
     resetBackListeners();
   });
 

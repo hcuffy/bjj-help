@@ -13,6 +13,7 @@ const CREATED = "Your data export was created. Check that you saved a copy.";
 type Screen = Awaited<ReturnType<typeof renderScreen>>;
 interface ShareResult {
   readonly action: "sharedAction" | "dismissedAction";
+  readonly activityType: undefined;
 }
 
 async function renderGateConfirm(): Promise<Screen> {
@@ -73,20 +74,20 @@ describe("export share confirmation (HEN-311)", () => {
   };
 
   it.each(places)("on %s: an iOS share that completed shows the grey polite confirmation", async (_place, open) => {
-    expectGreyPolite(await exportWith(open, "ios", { action: "sharedAction" }), SHARED);
+    expectGreyPolite(await exportWith(open, "ios", { action: "sharedAction", activityType: undefined }), SHARED);
   });
 
   it.each(places)("on %s: a cancelled iOS share shows nothing, and clears an earlier confirmation", async (_place, open) => {
-    const screen = await exportWith(open, "ios", { action: "sharedAction" });
+    const screen = await exportWith(open, "ios", { action: "sharedAction", activityType: undefined });
     expect(screen.text()).toContain(SHARED);
-    vi.spyOn(Share, "share").mockResolvedValue({ action: "dismissedAction" });
+    vi.spyOn(Share, "share").mockResolvedValue({ action: "dismissedAction", activityType: undefined });
     await screen.press(screen.text().includes("Export my data first") ? "Export my data first" : "Export my data");
 
     expect(screen.text()).not.toContain(SHARED);
   });
 
   it.each(places)("on %s: Android shows the grey created line after the sheet closes, never 'shared'", async (_place, open) => {
-    const screen = await exportWith(open, "android", { action: "dismissedAction" });
+    const screen = await exportWith(open, "android", { action: "dismissedAction", activityType: undefined });
 
     expectGreyPolite(screen, CREATED);
     expect(screen.text()).not.toContain(SHARED);

@@ -236,7 +236,7 @@ describe("App sign-in flow (Android, fake backend)", () => {
     expect(spinner?.props.color).toBe(colours.textSecondary);
     expect(spinner?.props).toMatchObject({ accessibilityElementsHidden: true, importantForAccessibility: "no" });
     expect(spinner?.props.accessibilityLabel).toBeUndefined();
-    expect(screen.findAllByType("StatusBar")[0]?.props).toMatchObject({ barStyle: "light-content", backgroundColor: colours.background });
+    expect(screen.findAllByType("StatusBar")[0]?.props).toMatchObject({ barStyle: "light-content" });
     expect(flattenStyle(screen.findAllByType("View")[0]?.props.style).backgroundColor).toBe(colours.background);
   });
 

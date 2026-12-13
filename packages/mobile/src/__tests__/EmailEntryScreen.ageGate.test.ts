@@ -1,12 +1,12 @@
 import { AGE_GATE_REFUSAL_MESSAGE, SIGN_UP_ATTESTATION_LABEL, signUpAttestationVersion } from "@bjj-roll/shared";
 import { createElement } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { Platform } from "react-native";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAGIC_LINK_EXPIRY_MINUTES } from "../auth/pendingSignIn";
 import { createMobileAuthClient } from "../auth/authClient";
 import { EmailEntryScreen } from "../screens/EmailEntryScreen";
-import { createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL } from "./authTestDoubles";
+import { announceForAccessibility, createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL } from "./authTestDoubles";
 import { colours } from "../theme/tokens";
 import { flattenStyle, renderScreen, textOf } from "./screenHarness";
 
@@ -25,7 +25,7 @@ describe("EmailEntryScreen", () => {
     });
     sentTo = [];
     sentAdult = [];
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
   });
 
   afterEach(() => {
@@ -248,7 +248,7 @@ describe("EmailEntryScreen", () => {
     await tickRequiredBoxes(iosScreen);
     await iosScreen.changeText("Email", "member@example.test");
     await iosScreen.press("Continue with email");
-    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith("Too many tries. Wait a minute and try again.");
+    expect(announceForAccessibility).toHaveBeenCalledWith("Too many tries. Wait a minute and try again.");
   });
 
   it("keeps the link expiry copy in step with the backend's MAGIC_LINK_EXPIRY_MINUTES", () => {

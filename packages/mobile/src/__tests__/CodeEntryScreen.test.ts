@@ -1,7 +1,7 @@
 import { AGE_GATE_REFUSAL_MESSAGE, signUpAttestationVersion } from "@bjj-roll/shared";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { Platform } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OTP_EXPIRY_MINUTES } from "../auth/signInActions";
 import { createMobileAuthClient } from "../auth/authClient";
@@ -9,6 +9,7 @@ import { CodeEntryScreen } from "../screens/CodeEntryScreen";
 import { colours } from "../theme/tokens";
 import { createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL } from "./authTestDoubles";
 import { flattenStyle, renderScreen } from "./screenHarness";
+import { announceForAccessibility } from "./accessibilityMocks";
 
 describe("CodeEntryScreen", () => {
   let backend: ReturnType<typeof createFakeBackend>;
@@ -25,7 +26,7 @@ describe("CodeEntryScreen", () => {
     });
     signedIn = 0;
     backPresses = 0;
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
   });
 
   afterEach(() => {
@@ -121,7 +122,7 @@ describe("CodeEntryScreen", () => {
     expect(screen.text()).not.toContain("Invalid OTP");
     expect(screen.getByLabelText("6-digit code").props.accessibilityHint).toBe(message);
     expect(flattenStyle(screen.getByLabelText("6-digit code").props.style)).toMatchObject({ borderColor: colours.danger, borderWidth: 2 });
-    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(message);
+    expect(announceForAccessibility).toHaveBeenCalledWith(message);
     expect(signedIn).toBe(0);
   });
 

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMobileAuthClient, type MobileAuthClient } from "../auth/authClient";
 import { createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL, seedPendingSignIn } from "./authTestDoubles";
 import { deepLinkState, flattenStyle, renderScreen, settle, textOf } from "./screenHarness";
+import { announceForAccessibility, sendAccessibilityEvent } from "./accessibilityMocks";
 
 const appClient = vi.hoisted(() => ({ current: null as MobileAuthClient | null, store: null as ReturnType<typeof createMemorySecureStore> | null }));
 vi.mock("../auth/appAuthClient", () => ({
@@ -60,8 +61,8 @@ describe("Startup Try again for screen readers (HEN-310)", () => {
     unreachablePaths.add("/get-session");
     const screen = await launchApp();
     expect(screen.text()).toContain(TRY_AGAIN);
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
-    vi.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+    announceForAccessibility.mockClear();
+    sendAccessibilityEvent.mockClear();
     return screen;
   };
   const continueWithEmailOffline = async (screen: Awaited<ReturnType<typeof launchApp>>) => {
@@ -71,12 +72,11 @@ describe("Startup Try again for screen readers (HEN-310)", () => {
     await screen.changeText("Email", "member@example.test");
     await screen.press("Continue with email");
   };
-  const noteAnnouncements = () =>
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mock.calls.filter(([text]) => text === SERVER_UNREACHABLE_NOTE).length;
+  const noteAnnouncements = () => announceForAccessibility.mock.calls.filter(([text]) => text === SERVER_UNREACHABLE_NOTE).length;
   const emailFocusMoves = () =>
     vi
-      .mocked(AccessibilityInfo.sendAccessibilityEvent)
-      .mock.calls.filter(
+      .mocked(AccessibilityInfo)
+      .sendAccessibilityEvent.mock.calls.filter(
         ([target, event]) =>
           (target as unknown as { props: { accessibilityLabel?: string } }).props.accessibilityLabel === "Email" && event === "focus",
       ).length;
@@ -150,7 +150,7 @@ describe("Startup Try again for screen readers (HEN-310)", () => {
 
     await continueWithEmailOffline(screen);
     expect(screen.text()).not.toContain(TRY_AGAIN);
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
 
     await vi.advanceTimersByTimeAsync(STARTUP_REQUEST_TIMEOUT_MS);
     await settle();

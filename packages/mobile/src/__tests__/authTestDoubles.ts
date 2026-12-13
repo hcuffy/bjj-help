@@ -1,6 +1,7 @@
 import { signUpAttestationVersion } from "@bjj-roll/shared";
 import { vi } from "vitest";
 import { currentMs } from "../dates";
+export { announceForAccessibility } from "./accessibilityMocks";
 
 export const TEST_BACKEND_URL = "http://backend.test";
 export const TEST_SESSION_COOKIE = "better-auth.session_token=signed-session-value; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800";

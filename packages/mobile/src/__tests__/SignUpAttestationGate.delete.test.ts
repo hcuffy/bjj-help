@@ -1,7 +1,7 @@
 import { SIGN_UP_ATTESTATION_LABEL, signUpAttestationVersion } from "@bjj-roll/shared";
 import { createElement } from "react";
-import { AccessibilityInfo, Text } from "react-native";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Text } from "react-native";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { AccountCodeResult, AccountDeletionResult, SignUpAttestationResult } from "../auth/accountActions";
 import { failureMessages } from "../auth/signInActions";
 import { SignUpAttestationGate, TRY_AGAIN } from "../screens/SignUpAttestationGate";
@@ -10,6 +10,7 @@ import { colours } from "../theme/tokens";
 import { pressHardwareBack, resetBackListeners } from "./backHandlerHarness";
 import { flattenStyle, type HostNode, renderScreen } from "./screenHarness";
 import { deferred } from "./signedInScreenHarness";
+import { sendAccessibilityEvent } from "./accessibilityMocks";
 
 const DELETE_ENTRY = "Delete account";
 const CONFIRM_TITLE = "Delete your account?";
@@ -64,7 +65,7 @@ const contains = (node: HostNode, target: HostNode): boolean =>
 
 describe("SignUpAttestationGate: delete account while gated (Stamp 5.1.1(v), Vera round 4)", () => {
   beforeEach(() => {
-    vi.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+    sendAccessibilityEvent.mockClear();
     resetBackListeners();
   });
 
@@ -78,7 +79,7 @@ describe("SignUpAttestationGate: delete account while gated (Stamp 5.1.1(v), Ver
     expect(screen.text()).toContain(CONFIRM_TITLE);
     expect(calls.deleteCodes).toBe(0);
     expect(screen.text()).not.toContain("Export my data first");
-    expect(AccessibilityInfo.sendAccessibilityEvent).toHaveBeenLastCalledWith(screen.queryByText(CONFIRM_TITLE), "focus");
+    expect(sendAccessibilityEvent).toHaveBeenLastCalledWith(screen.queryByText(CONFIRM_TITLE), "focus");
     expect(screen.getPressable(EMAIL_CODE).props.accessibilityHint).toBe("Emails you a code to confirm. Nothing is deleted yet.");
 
     await screen.press(EMAIL_CODE);
@@ -102,7 +103,7 @@ describe("SignUpAttestationGate: delete account while gated (Stamp 5.1.1(v), Ver
     expect(screen.text()).toContain(gateText);
     expect(screen.text()).not.toContain(CONFIRM_TITLE);
     expect(screen.text()).not.toContain("Account content");
-    expect(AccessibilityInfo.sendAccessibilityEvent).toHaveBeenLastCalledWith(screen.getPressable(DELETE_ENTRY), "focus");
+    expect(sendAccessibilityEvent).toHaveBeenLastCalledWith(screen.getPressable(DELETE_ENTRY), "focus");
   });
 
   it("Cancel on the code step returns to the gate, still gated", async () => {

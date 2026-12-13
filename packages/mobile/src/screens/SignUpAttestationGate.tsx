@@ -1,5 +1,5 @@
 import { type ComponentRef, useEffect, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, BackHandler, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, BackHandler, type HostInstance, StyleSheet, Text, View } from "react-native";
 import type { AccountCodeResult, AccountDeletionResult, AccountExportResult, SignUpAttestationResult } from "../auth/accountActions";
 import { failureMessages } from "../auth/signInActions";
 import {
@@ -41,7 +41,7 @@ export const TRY_AGAIN = "Try again";
 type GateState = "checking" | "readFailed" | "prompt" | "accepted";
 const styles = StyleSheet.create({ deleteEntry: { marginTop: spacing.small } });
 
-function moveScreenReaderFocus(target: ComponentRef<typeof Text> | ComponentRef<typeof View> | null): void {
+function moveScreenReaderFocus(target: HostInstance | null): void {
   if (target) {
     AccessibilityInfo.sendAccessibilityEvent(target, "focus");
   }

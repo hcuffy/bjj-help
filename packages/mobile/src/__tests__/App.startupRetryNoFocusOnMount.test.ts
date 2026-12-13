@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMobileAuthClient, type MobileAuthClient } from "../auth/authClient";
 import { createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL, seedPendingSignIn } from "./authTestDoubles";
 import { deepLinkState, renderScreen, settle } from "./screenHarness";
+import { announceForAccessibility, sendAccessibilityEvent } from "./accessibilityMocks";
 
 const appClient = vi.hoisted(() => ({ current: null as MobileAuthClient | null, store: null as ReturnType<typeof createMemorySecureStore> | null }));
 vi.mock("../auth/appAuthClient", () => ({
@@ -44,13 +45,12 @@ describe("Startup Try again: a fresh sign-in screen keeps focus and announces th
   };
   const emailFocusMoves = () =>
     vi
-      .mocked(AccessibilityInfo.sendAccessibilityEvent)
-      .mock.calls.filter(
+      .mocked(AccessibilityInfo)
+      .sendAccessibilityEvent.mock.calls.filter(
         ([target, event]) =>
           (target as unknown as { props: { accessibilityLabel?: string } }).props.accessibilityLabel === "Email" && event === "focus",
       ).length;
-  const noteAnnouncements = () =>
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mock.calls.filter(([text]) => text === SERVER_UNREACHABLE_NOTE).length;
+  const noteAnnouncements = () => announceForAccessibility.mock.calls.filter(([text]) => text === SERVER_UNREACHABLE_NOTE).length;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -59,8 +59,8 @@ describe("Startup Try again: a fresh sign-in screen keeps focus and announces th
     seedPendingSignIn(secureStore);
     unreachablePaths = new Set();
     deepLinkState.url = null;
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
-    vi.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+    announceForAccessibility.mockClear();
+    sendAccessibilityEvent.mockClear();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
   afterEach(async () => {

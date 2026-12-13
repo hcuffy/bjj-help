@@ -52,7 +52,7 @@ describe("SignedInScreen export outcomes (HEN-311)", () => {
   const outcomes: [string, Os, () => void][] = [
     ["shared (iOS)", "ios", () => undefined],
     ["created (Android)", "android", () => undefined],
-    ["cancelled", "ios", () => harness.state.shareSpy.mockResolvedValue({ action: Share.dismissedAction })],
+    ["cancelled", "ios", () => harness.state.shareSpy.mockResolvedValue({ action: Share.dismissedAction, activityType: undefined })],
     ["share sheet error", "ios", () => harness.state.shareSpy.mockRejectedValue(new Error("no sheet"))],
     ["failed", "android", () => (harness.state.exportResult = Promise.resolve(failed))],
     ["offline", "android", () => (harness.state.exportResult = Promise.resolve(offline))],

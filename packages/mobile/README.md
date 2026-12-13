@@ -11,7 +11,7 @@ pnpm --filter @bjj-roll/mobile start       # Expo dev server
 
 ## Device check: sign-in against a local backend
 
-Run from the repo root with Node 24 and pnpm 11.21.0. Set every variable in your shell or a local env file that is never committed. This guide names them only.
+Run from the repo root with Node 24 and pnpm 12.24.0. Set every variable in your shell or a local env file that is never committed. This guide names them only.
 
 ### 1. Start the backend
 

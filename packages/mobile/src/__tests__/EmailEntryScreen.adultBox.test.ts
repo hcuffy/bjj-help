@@ -1,7 +1,7 @@
 import { SIGN_UP_ATTESTATION_LABEL } from "@bjj-roll/shared";
 import { createElement } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Platform } from "react-native";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createMobileAuthClient } from "../auth/authClient";
 import { AGE_GATE_REFUSAL_MESSAGE } from "../auth/ageConfirmation";
 import { failureMessages, type FailureReason } from "../auth/signInActions";
@@ -9,6 +9,7 @@ import { EmailEntryScreen, TICK_AGE_BOX_MESSAGE } from "../screens/EmailEntryScr
 import { colours } from "../theme/tokens";
 import { createFakeBackend, createMemorySecureStore, TEST_BACKEND_URL } from "./authTestDoubles";
 import { flattenStyle, renderScreen, textOf } from "./screenHarness";
+import { announceForAccessibility } from "./accessibilityMocks";
 
 const ADULT = "I am 18 or older";
 const HAVE_ACCOUNT = "Already have an account? Confirm in Account.";
@@ -21,7 +22,7 @@ describe("EmailEntryScreen optional 18+ box (HEN-263, Vera items 1, 2 and 8; del
 
   beforeEach(() => {
     backend = createFakeBackend();
-    vi.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+    announceForAccessibility.mockClear();
   });
 
   afterEach(() => {
@@ -107,7 +108,7 @@ describe("EmailEntryScreen optional 18+ box (HEN-263, Vera items 1, 2 and 8; del
     const ageError = screen.queryByText(TICK_AGE_BOX_MESSAGE);
     expect(ageError?.props.accessibilityLiveRegion).toBe("polite");
     expect(ageError?.props.accessibilityRole).toBeUndefined();
-    expect(vi.mocked(AccessibilityInfo.announceForAccessibility).mock.calls).toEqual([[failureMessages.invalidEmail]]);
+    expect(announceForAccessibility.mock.calls).toEqual([[failureMessages.invalidEmail]]);
   });
 
   it("announces the 16+ error when it is the only thing missing", async () => {
@@ -117,7 +118,7 @@ describe("EmailEntryScreen optional 18+ box (HEN-263, Vera items 1, 2 and 8; del
     await screen.press("Continue with email");
 
     expect(screen.queryByText(TICK_AGE_BOX_MESSAGE)?.props.accessibilityRole).toBe("alert");
-    expect(vi.mocked(AccessibilityInfo.announceForAccessibility).mock.calls).toEqual([[TICK_AGE_BOX_MESSAGE]]);
+    expect(announceForAccessibility.mock.calls).toEqual([[TICK_AGE_BOX_MESSAGE]]);
   });
 
   it("delta 6: with the email error already showing from blur, an empty submit announces the 16+ error instead", async () => {
@@ -125,11 +126,11 @@ describe("EmailEntryScreen optional 18+ box (HEN-263, Vera items 1, 2 and 8; del
     const screen = await render();
     await screen.changeText("Email", "not-an-email");
     await screen.fire("Email", "onBlur");
-    expect(vi.mocked(AccessibilityInfo.announceForAccessibility).mock.calls).toEqual([[failureMessages.invalidEmail]]);
+    expect(announceForAccessibility.mock.calls).toEqual([[failureMessages.invalidEmail]]);
 
     await screen.press("Continue with email");
     expect(screen.queryByText(TICK_AGE_BOX_MESSAGE)?.props.accessibilityRole).toBe("alert");
-    expect(vi.mocked(AccessibilityInfo.announceForAccessibility).mock.calls).toEqual([[failureMessages.invalidEmail], [TICK_AGE_BOX_MESSAGE]]);
+    expect(announceForAccessibility.mock.calls).toEqual([[failureMessages.invalidEmail], [TICK_AGE_BOX_MESSAGE]]);
   });
 
   it("delta 2 / round 4 item 1: a link refused for age stacks the next step under the refusal in one card body, in body text", async () => {

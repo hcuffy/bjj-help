@@ -56,6 +56,7 @@ const countJobs = async (environment: StartedAuthTestEnvironment): Promise<numbe
 const observeSend = async (environment: StartedAuthTestEnvironment, path: string, body: Record<string, unknown>): Promise<Observed> => {
   const { app, pool } = environment;
   await pool.query("DELETE FROM public.rate_limits");
+  await pool.query("DELETE FROM public.verifications");
   const jobsBefore = await countJobs(environment);
   const queries: string[] = [];
   const querySpy = vi.spyOn(Client.prototype, "query").mockImplementation(function (this: Client, ...queryArguments: unknown[]) {
