@@ -14,7 +14,7 @@ Prerequisites (exact versions):
 
 No running Postgres is needed yet: tests start their own `postgres:18.6` container with Testcontainers (Docker required). A compose file comes with the first DB-backed dev route.
 
-1. Run `pnpm install`. It turns on the commit hook (`.githooks`) and creates a starter `.leakcheck` with generic secret patterns if you do not have one yet. The starter blocks every commit until you add your personal patterns and delete its marker line. `pnpm install` needs a POSIX `sh` for this step: fine on Linux and macOS; on Windows use Git Bash or WSL (plain `cmd` is not supported).
+1. Run `pnpm install`. It turns on the commit hook (`.githooks`) and creates a starter `.leakcheck` with generic secret patterns if you do not have one yet. Until you add your personal patterns and delete its marker line, the hook warns and also scans staged changes with `gitleaks` (install it, e.g. `brew install gitleaks`; without it the commit is blocked). `pnpm install` needs a POSIX `sh` for this step: fine on Linux and macOS; on Windows use Git Bash or WSL (plain `cmd` is not supported).
 2. Add your personal patterns to `.leakcheck`, one extended regex per line, then delete the line `# leakcheck-starter: delete this line after adding personal patterns`. Example patterns (made up):
 
    ```text

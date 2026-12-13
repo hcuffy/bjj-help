@@ -23,6 +23,14 @@ git config core.hooksPath .githooks
 dummyCanary="DUMMY""_CANARY_""424242"
 printf '# dummy patterns for the self-test\n\nDUMMY_CANARY_[0-9]{6}\n' > .leakcheck
 
+toolsDirectory="$workDirectory/tools"
+mkdir "$toolsDirectory"
+for tool in git sh tr grep awk cat sed cut ls dirname rm mv; do
+  ln -s "$(command -v "$tool")" "$toolsDirectory/$tool"
+done
+dummyGithubToken="ghp""_aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5"
+gitleaksPath=$(command -v gitleaks || true)
+
 failures=0
 pass() { echo "PASS: $1"; }
 fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
@@ -49,17 +57,42 @@ else
   fail "clean content was blocked"
 fi
 
-# 3. A missing .leakcheck fails the commit (fail closed).
+# 3. A missing .leakcheck warns and falls back to gitleaks: clean staging commits, no gitleaks blocks, a staged fake token blocks.
 mv .leakcheck leakcheck.saved
 printf 'more\n' >> clean.txt
 git add clean.txt
-if git commit -q -m "Change without leakcheck" > output.log 2>&1; then
-  fail "commit passed without .leakcheck"
-elif grep -q "missing .leakcheck" output.log; then
-  pass "missing .leakcheck fails the commit"
+if [ -z "$gitleaksPath" ]; then
+  fail "gitleaks is not installed; the self-test needs it (brew install gitleaks)"
+elif ! git commit -q -m "Change without leakcheck" > output.log 2>&1; then
+  fail "clean commit without .leakcheck was blocked although gitleaks is installed"
+elif ! grep -q "missing .leakcheck" output.log; then
+  fail "missing .leakcheck gave no warning"
 else
-  fail "missing .leakcheck failed with an unexpected message"
+  pass "missing .leakcheck: warns and a clean commit passes via gitleaks"
 fi
+printf 'again without leakcheck\n' >> clean.txt
+git add clean.txt
+if PATH="$toolsDirectory" git commit -q -m "Change without gitleaks" > output.log 2>&1; then
+  fail "commit passed without .leakcheck and without gitleaks"
+elif grep -q "gitleaks not installed; commit blocked" output.log; then
+  pass "missing .leakcheck and missing gitleaks: commit blocked"
+else
+  fail "missing gitleaks blocked with an unexpected message"
+fi
+git reset -q clean.txt
+git checkout -q -- clean.txt
+printf 'token = %s\n' "$dummyGithubToken" > leakedGitleaks.txt
+git add leakedGitleaks.txt
+if git commit -q -m "Add fake token without leakcheck" > output.log 2>&1; then
+  fail "gitleaks let a staged fake token through without .leakcheck"
+elif ! grep -q "$dummyGithubToken" output.log; then
+  pass "missing .leakcheck: gitleaks blocks a staged fake token without printing it"
+else
+  fail "fake token blocked but printed"
+fi
+git reset -q leakedGitleaks.txt
+rm -f leakedGitleaks.txt
+mv leakcheck.saved .leakcheck
 
 # 4. A .leakcheck with only comments and blank lines also fails closed.
 printf '# only a comment\n\n' > .leakcheck
@@ -97,7 +130,7 @@ else
   fail "CRLF .leakcheck blocked with an unexpected message"
 fi
 
-# 7. A missing .leakcheck gets a starter (mode 600, notice only); the starter blocks even a clean commit, printing no patterns.
+# 7. A missing .leakcheck gets a starter (mode 600, notice only); with the starter, a clean commit passes via gitleaks, no gitleaks blocks, a staged fake token blocks; no patterns are printed.
 starterMarker="# leakcheck-starter: delete this line after adding personal patterns"
 rm -f .leakcheck
 sh scripts/createStarterLeakcheck.sh > output.log 2>&1
@@ -111,13 +144,38 @@ elif [ "$starterMarkerCount" != "1" ]; then
   fail "starter .leakcheck does not have exactly one marker line (got $starterMarkerCount)"
 elif [ "$(cat output.log)" != "prepare: created starter .leakcheck; add your personal patterns" ]; then
   fail "starter creation printed unexpected output"
-elif git commit -q -m "Clean change with starter leakcheck" > output.log 2>&1; then
-  fail "clean commit passed with the starter .leakcheck (marker ignored)"
-elif grep -q "still the starter file" output.log && grep -qF "delete the line \"$starterMarker\"" output.log && ! grep -q -e "ghp_" -e "AKIA" -e "PRIVATE KEY" output.log; then
-  pass "missing .leakcheck: starter created (mode 600, one marker) and it blocks a clean commit without printing patterns"
 else
-  fail "starter .leakcheck blocked with an unexpected message"
+  pass "missing .leakcheck: starter created (mode 600, one marker)"
 fi
+if ! git commit -q -m "Clean change with starter leakcheck" > output.log 2>&1; then
+  fail "clean commit was blocked with the starter .leakcheck although gitleaks is installed"
+elif grep -q "still the starter file" output.log && ! grep -q -e "ghp_" -e "AKIA" -e "PRIVATE KEY" output.log; then
+  pass "starter .leakcheck: warns, runs gitleaks, clean commit passes, no patterns printed"
+else
+  fail "starter .leakcheck gave an unexpected message"
+fi
+printf 'starter without gitleaks\n' >> clean.txt
+git add clean.txt
+if PATH="$toolsDirectory" git commit -q -m "Starter without gitleaks" > output.log 2>&1; then
+  fail "commit passed with the starter and without gitleaks"
+elif grep -q "gitleaks not installed; commit blocked" output.log; then
+  pass "starter .leakcheck and missing gitleaks: commit blocked"
+else
+  fail "starter without gitleaks blocked with an unexpected message"
+fi
+git reset -q clean.txt
+git checkout -q -- clean.txt
+printf 'token = %s\n' "$dummyGithubToken" > leakedStarter.txt
+git add leakedStarter.txt
+if git commit -q -m "Add fake token with starter" > output.log 2>&1; then
+  fail "starter let a staged fake token through"
+elif ! grep -q "$dummyGithubToken" output.log; then
+  pass "starter .leakcheck: a staged fake token is blocked without printing it"
+else
+  fail "fake token blocked but printed"
+fi
+git reset -q leakedStarter.txt
+rm -f leakedStarter.txt
 
 # 8. An existing .leakcheck is left untouched: same checksum and mtime, no output.
 printf 'DUMMY_CANARY_[0-9]{6}\n' > .leakcheck

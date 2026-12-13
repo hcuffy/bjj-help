@@ -76,7 +76,7 @@ cd packages/workers && uv sync --locked && uv run ruff check && uv run ruff form
 
 - `.leakcheck` exists locally. Never open, print, edit, create or delete it.
 - Blocked by a pattern match: remove the matching content from your change.
-- Blocked by the starter marker or a missing file: mark the issue blocked ("leakcheck not set up").
+- Blocked because `gitleaks` is not installed (the hook says so when `.leakcheck` is missing or still the starter): mark the issue blocked ("leakcheck not set up").
 
 ## Safety
 
@@ -111,9 +111,9 @@ Run from the repo root.
 
 ## Leakcheck hook
 
-- `pnpm install` runs `prepare`, which sets `git config core.hooksPath .githooks` and creates a starter `.leakcheck` if it is missing (`scripts/createStarterLeakcheck.sh`; generic secret patterns only, mode 600; an existing file is never read, printed or overwritten). The starter contains the marker line `# leakcheck-starter: delete this line after adding personal patterns`; while that exact line is in `.leakcheck`, the hook blocks every commit.
+- `pnpm install` runs `prepare`, which sets `git config core.hooksPath .githooks` and creates a starter `.leakcheck` if it is missing (`scripts/createStarterLeakcheck.sh`; generic secret patterns only, mode 600; an existing file is never read, printed or overwritten). The starter contains the marker line `# leakcheck-starter: delete this line after adding personal patterns`; while that exact line is in `.leakcheck`, the hook warns and also scans the staged changes with `gitleaks`.
 - `.githooks/pre-commit` checks the added lines of the staged diff against patterns in a local `.leakcheck` file at the repo root. On a match it prints the file name and the pattern's line number (never the matched text) and blocks the commit.
-- It fails closed: without `.leakcheck`, with one that has no usable patterns, or with an invalid pattern, every commit is blocked.
+- Without `.leakcheck`, the hook warns, skips the personal-pattern check and scans the staged changes with `gitleaks` (`brew install gitleaks`); a finding, or `gitleaks` not installed, blocks the commit. With only the starter, the same `gitleaks` scan runs on top of the starter's generic patterns. It still fails closed for a `.leakcheck` that has no usable patterns or has an invalid pattern.
 - Matching is case-sensitive. Binary files are scanned as text. CRLF line endings in `.leakcheck` are fine.
 - `git commit --no-verify` bypasses the hook. Do not use it to get past a leakcheck block.
 - Add your personal patterns (emails, full name, home path) to the starter `.leakcheck`, then delete the marker line (or create the file yourself): one extended regex (`grep -E`) per line; blank lines and lines starting with `#` are skipped. It is in `.gitignore`. Never commit it or paste real patterns into issues, PRs or CI logs.
