@@ -54,6 +54,7 @@ describe.skipIf(!isPostgresTestEnvironmentAvailable())("HEN-263 known, unknown a
   const observeSend = async (path: string, body: Record<string, unknown>): Promise<Observed> => {
     const { app, pool } = environment as StartedAuthTestEnvironment;
     await pool.query("DELETE FROM public.rate_limits");
+    await pool.query("DELETE FROM public.verifications");
     const queries: string[] = [];
     const querySpy = vi.spyOn(Client.prototype, "query").mockImplementation(function (this: Client, ...queryArguments: unknown[]) {
       const [config] = queryArguments;
