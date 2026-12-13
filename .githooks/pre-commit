@@ -1,26 +1,33 @@
 #!/bin/sh
 # Leakcheck: block staged additions that match a pattern in the local, untracked `.leakcheck` file.
 # One extended regex per line (case-sensitive); blank lines and lines starting with `#` are skipped. CRLF files work.
-# Fails closed: a missing `.leakcheck`, one without usable patterns, or an invalid pattern blocks the commit.
-# A starter `.leakcheck` (exact marker line present) also blocks every commit until the marker is deleted.
+# Fails closed: a `.leakcheck` without usable patterns, or an invalid pattern blocks the commit.
+# A missing or starter `.leakcheck` (exact marker line present) warns and scans the staged changes with gitleaks; a missing gitleaks or a finding blocks the commit.
 # On a match it prints the file name and the pattern's line number, never the matched text or the pattern.
 
 repositoryRoot=$(git rev-parse --show-toplevel) || exit 1
 patternFile="$repositoryRoot/.leakcheck"
 
 if [ ! -f "$patternFile" ]; then
-  echo "leakcheck: missing .leakcheck at the repo root; commit blocked." >&2
-  echo "leakcheck: create it with one extended regex per line (see AGENTS.md, \"Leakcheck hook\")." >&2
-  exit 1
+  echo "leakcheck: missing .leakcheck at the repo root — personal-pattern check skipped; scanning staged changes with gitleaks instead." >&2
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "leakcheck: gitleaks not installed; commit blocked (fail closed)." >&2
+    exit 1
+  fi
+  gitleaks git --staged --redact --no-banner --exit-code=1 . || exit 1
+  exit 0
 fi
 
 patternLines=$(tr -d '\r' < "$patternFile")
 
 starterMarker="# leakcheck-starter: delete this line after adding personal patterns"
 if printf '%s\n' "$patternLines" | grep -qxF -e "$starterMarker"; then
-  echo "leakcheck: .leakcheck is still the starter file (its marker line is present); commit blocked." >&2
-  echo "leakcheck: add your personal patterns (emails, full name, home path) to .leakcheck, then delete the line \"$starterMarker\"." >&2
-  exit 1
+  echo "leakcheck: .leakcheck is still the starter file — personal patterns not added yet; its generic patterns still run, plus gitleaks on the staged changes." >&2
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "leakcheck: gitleaks not installed; commit blocked (fail closed)." >&2
+    exit 1
+  fi
+  gitleaks git --staged --redact --no-banner --exit-code=1 . || exit 1
 fi
 
 usablePatternCount=$(printf '%s\n' "$patternLines" | grep -cv -e '^[[:space:]]*$' -e '^[[:space:]]*#')

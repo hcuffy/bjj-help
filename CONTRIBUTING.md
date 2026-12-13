@@ -13,7 +13,7 @@ Short rules for every change to this repo. Setup and checks: [README.md](README.
 ## Commits
 
 - Subjects are imperative and sentence case, with no prefix (no Conventional Commits) and identifiers in backticks, e.g. ``Add `pnpm-workspace.yaml` ``.
-- Never use `git commit --no-verify`. The leakcheck pre-commit hook must pass (see [AGENTS.md, "Leakcheck hook"](AGENTS.md#leakcheck-hook)).
+- Never use `git commit --no-verify`. The leakcheck pre-commit hook must pass (see [AGENTS.md, "Leakcheck hook"](AGENTS.md#leakcheck-hook)). Without a real `.leakcheck` it scans staged changes with `gitleaks` and blocks the commit if `gitleaks` is missing or finds a leak.
 
 ## Dependencies
 
