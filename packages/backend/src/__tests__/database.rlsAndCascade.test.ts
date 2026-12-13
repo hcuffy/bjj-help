@@ -109,8 +109,10 @@ describe.skipIf(!canRunPostgresTests)("database RLS and cascade delete (HEN-58 A
       expect(Number(deletedUser.numDeletedRows ?? 0n)).toBe(0);
       expect(Number(deletedSession.numDeletedRows ?? 0n)).toBe(0);
       expect(Number(deletedVerification.numDeletedRows ?? 0n)).toBe(0);
+    });
 
-      await expect(
+    await expect(
+      withUserContext(db, userBravo.id, (transaction) =>
         transaction
           .insertInto("sessions")
           .values({
@@ -122,8 +124,8 @@ describe.skipIf(!canRunPostgresTests)("database RLS and cascade delete (HEN-58 A
             userAgent: null,
           })
           .execute(),
-      ).rejects.toThrow(/row-level security/iu);
-    });
+      ),
+    ).rejects.toThrow(/row-level security/iu);
 
     const previousNodeEnvironment = process.env.NODE_ENV;
     try {
