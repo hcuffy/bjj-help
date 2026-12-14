@@ -36,7 +36,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.3",
     "expo-doctor": "1.21.9",
-    "typescript": "~6.0.3",
+    "typescript": "~7.0.2",
     "vitest": "^5.1.2"
   }
 }
