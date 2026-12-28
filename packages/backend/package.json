@@ -12,23 +12,23 @@
     "test": "vitest run --reporter=verbose"
   },
   "dependencies": {
-    "@better-auth/expo": "1.7.29",
-    "@better-auth/kysely-adapter": "1.7.29",
+    "@better-auth/expo": "1.7.30",
+    "@better-auth/kysely-adapter": "1.7.30",
     "@bjj-roll/shared": "workspace:*",
-    "@hono/node-server": "^2.1.11",
-    "better-auth": "1.7.29",
+    "@hono/node-server": "^2.1.12",
+    "better-auth": "1.7.30",
     "dayjs": "1.11.23",
-    "es-toolkit": "1.53.2",
-    "hono": "^4.13.23",
+    "es-toolkit": "1.54.0",
+    "hono": "^5.0.3",
     "kysely": "0.29.9",
-    "modal": "0.11.2",
+    "modal": "0.12.0",
     "pg": "^8.23.1",
-    "pg-boss": "12.40.0",
+    "pg-boss": "12.42.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "^12.2.2",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "vitest": "^5.1.2"
   }
